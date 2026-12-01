@@ -16,7 +16,7 @@ monotonic_SKBD = monotonic_KBD = rep(NA, 20)
 
 #------------------------------- SKBD --------------------------------------------------
 for (s in 1:nrow(Scenario)) {
-  cat("\n=== Now running scenario", s, "===\n")
+  # cat("\n=== Now running scenario", s, "===\n")
   OC_SKBD[[s]] = get_OC_SKBD(target_prob = target_prob[s], tox_prob = Scenario[s, ],
                              n_cohort = n_cohort, cohort_size = cohort_size,
                              # k_left = 0.2, k_right = 0.8,
@@ -55,7 +55,7 @@ for(i in 1:2){
 
 #------------------------------- KBD --------------------------------------------------
 for (s in 1:nrow(Scenario)) {
-  cat("\n=== Now running scenario", s, "===\n")
+  # cat("\n=== Now running scenario", s, "===\n")
   OC_KBD[[s]] = get_OC_SKBD(target_prob = target_prob[s], tox_prob = Scenario[s, ],
                             n_cohort = n_cohort, cohort_size = cohort_size,
                             shared = FALSE,
