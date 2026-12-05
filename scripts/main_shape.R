@@ -156,7 +156,6 @@ cat("\nLaTeX table (Curve & Design & PCS & PCA & Above-MTD & ROD):\n\n")
 
 for (phi in unique(OC_average$Target)) {
   cat(sprintf("\\multicolumn{6}{c}{$\\phi=%.1f$} ", phi), "\\\\", "\n", sep = "")
-  cat("\\midrule\n")
 
   for (shape in unique(OC_average$Curve)) {
     idx = which(OC_average$Target == phi & OC_average$Curve == shape)
