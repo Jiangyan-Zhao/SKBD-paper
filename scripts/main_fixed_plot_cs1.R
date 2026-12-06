@@ -20,7 +20,7 @@ legend(1, 90, legend=c("SKBD","Keyboard"), pch=c(15,1), lty=1, bty="n")
 # PCS: Scenario 11-20, Target DLT = 0.3
 plot(11:20, PCS_SKBD[11:20],
      type="b", lty=1, pch=15, lwd=1.5,
-     ylim=c(40,90),
+     ylim=c(30,100),
      main = expression((b)*~PCS~under~phi == 0.3),
      xlab ="scenario", ylab="PCS (%)",
      axes=FALSE)
