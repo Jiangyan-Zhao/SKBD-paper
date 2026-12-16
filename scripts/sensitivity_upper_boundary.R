@@ -167,15 +167,9 @@ latex_rows = c(
 )
 
 for (i in seq_along(upper_rules)) {
-
-  rule_label = paste0(
-    upper_rules[i], " (",
-    format_num(upper_boundary_dose[i], 1), " mg)"
-  )
-
   latex_rows = c(
     latex_rows,
-    format_row(c(rule_label, "\\% Sel",
+    format_row(c(upper_rules[i], "\\% Sel",
                  format_num(PCS_upper[i, ]),
                  format_num(Ins_dose_mean_upper[i]),
                  format_num(Ins_PCS_upper[i]),
@@ -187,10 +181,6 @@ for (i in seq_along(upper_rules)) {
                  format_par(Ins_PCA_upper[i]),
                  ""))
   )
-
-  if (i < length(upper_rules)) {
-    latex_rows = c(latex_rows, "\t\\midrule")
-  }
 }
 
 latex_rows = c(latex_rows, "\t\\bottomrule", "\\end{tabular}")
