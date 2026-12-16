@@ -1,74 +1,379 @@
 # SKBD-paper
 
-This repository contains the reproducibility materials for the manuscript
+Reproducibility materials for the manuscript:
 
 **Shared Keyboard: An improved Bayesian design for phase I clinical trials via Beta kernel process**
 
-The repository is intended to support the numerical results reported in the main manuscript and Supplementary Material. It contains R scripts, saved simulation outputs, figures, and related files used in the paper.
+**Authors:** Jiangyan Zhao, Xian Shi, and Jin Xu
 
-## Relationship to the SKBD package
+This repository accompanies the manuscript and its Supplementary Material. It provides the R scripts, scenario definitions, saved simulation results, figures, and LaTeX table fragments used in the numerical studies.
 
-The statistical methods are implemented in the R package **SKBD**, available at:
+The proposed methods are implemented in the **SKBD** R package. This repository is the companion reproducibility project, not the package source code.
+
+- **R package:** <https://github.com/Jiangyan-Zhao/SKBD>
+- **Reproducibility repository:** <https://github.com/Jiangyan-Zhao/SKBD-paper>
+- **Manuscript:** <https://doi.org/10.48550/arXiv.2605.25043>
+
+---
+
+## 1. Manuscript and reproducibility overview
+
+The repository is organised around the analyses reported in the main manuscript and the four sections of the Supplementary Material.
+
+| Manuscript location | Analysis | Main scripts |
+|---|---|---|
+| Section 3.1 | SKBD under 20 fixed and 1,000 randomly generated dose–toxicity scenarios | `main_fixed.R`, `main_random.R` |
+| Section 3.2 | Ins-SKBD versus adaptive dose modification (ADM) under six dose-insertion scenarios | `main_fixed_insert.R`, `ADM.R` |
+| Supplementary Material SM§1 | Additional SKBD analyses: scenario-specific results, early termination and dose elimination, kernel specification, dose spacing, cohort size, maximum sample size, curve shape, and BOIN comparison | `main_all_toxic.R`, `main_sen_*.R`, `main_spacing.R`, `main_shape.R`, `main_fixed_cohortsize1.R`, `main_BOIN.R` |
+| Supplementary Material SM§2 | Sensitivity analysis of the upper-boundary specification in Ins-SKBD | `sensitivity_upper_boundary.R` |
+| Supplementary Material SM§3 | Methodological details and operating characteristics of TITE-SKBD | `main_fixed_tite.R` |
+| Supplementary Material SM§4 | Shiny-based software interface | Implemented in the `SKBD` package; see `SKBD::run_SKBD_shiny()` |
+
+The principal simulation settings in the main manuscript are a cohort size of three, a maximum sample size of 30 patients, and 10,000 replicated trials per scenario, unless otherwise stated.
+
+## 2. Repository structure
+
+```text
+SKBD-paper/
+├── figures/       # PDF figures used in the manuscript and Supplementary Material
+├── results/       # Saved simulation objects (.RData) and LaTeX table fragments (.tex)
+├── scripts/       # Simulation, plotting, and scenario-definition scripts
+├── LICENSE
+├── README.md
+└── SKBD-paper.Rproj
+```
+
+The `results/` and `figures/` folders contain precomputed outputs. Readers can inspect these files without rerunning the full simulation studies.
+
+## 3. Requirements and installation
+
+### 3.1 R and the SKBD package
+
+The methods are implemented in the `SKBD` R package. Install the package from CRAN:
+
+```r
+install.packages("SKBD")
+```
+
+The package source and development history are available at:
 
 <https://github.com/Jiangyan-Zhao/SKBD>
 
-This repository is a companion reproducibility repository. It is not the R package itself. The package should be installed before running the reproduction scripts.
+For reproducibility, use a package version that provides the functions and arguments called by the scripts in this repository. If an older installed version does not provide a required function or argument, install the current development version from GitHub:
 
-## Installation
-
-Install the development version of **SKBD** from GitHub:
-
-``` r
+```r
 install.packages("pak")
 pak::pak("Jiangyan-Zhao/SKBD")
 ```
 
-## How to use this repository
+### 3.2 Additional packages
 
-This repository is not organised as a single sequential pipeline. The scripts are intended to be run according to the part of the manuscript that the user wants to reproduce.
+The BOIN comparison and ADM comparator require additional packages:
 
-A practical workflow is:
+```r
+install.packages(c("BOIN", "locfit"))
+```
 
-1.  Install the **SKBD** package.
-2.  Open this repository as an RStudio project or set the working directory to the repository root.
-3.  Identify the script corresponding to the result to be reproduced.
-4.  Run the selected script with `source()`.
-5.  Compare the generated output with the corresponding figure or table in the manuscript.
+- `BOIN` is used for the BOIN comparison in `scripts/main_BOIN.R`.
+- `locfit` is used by the ADM implementation in `scripts/ADM.R`.
+- `parallel`, used by the random-scenario simulation, is part of the standard R distribution.
 
-For example:
+## 4. Running the scripts
 
-``` r
+Open `SKBD-paper.Rproj` in RStudio, or set the working directory to the repository root:
+
+```r
 setwd("path/to/SKBD-paper")
+```
+
+The scripts use relative paths to `scripts/`, `results/`, and `figures/`. Run them from the repository root. For example:
+
+```r
+source("scripts/demo_path.R")
 source("scripts/main_fixed.R")
 ```
 
-The repository should be run from its root directory so that relative file paths inside the scripts work correctly.
+The repository is not designed as one sequential pipeline. Run the script or group of scripts corresponding to the result of interest. Several top-level scripts clear the current workspace using `rm(list = ls())`; it is therefore preferable to run each major analysis in a fresh R session.
 
-## Currently documented scripts
+Some plotting scripts depend on simulation results generated by their corresponding main scripts. The required dependencies are indicated below.
 
-The table below describes the scripts that are currently documented for reproducing the results in the manuscript.
+## 5. Main-manuscript analyses
 
-| Script | Purpose | Output in the manuscript |
-|------------------------|------------------------|------------------------|
-| `scripts/main_fixed.R` | Runs the SKBD simulation study for the 20 fixed toxicity scenarios. These scenarios correspond to the fixed scenarios used to compare SKBD with the standard Keyboard design. | Simulation outputs underlying Figures 5 and 6 and the corresponding supplementary tables. |
-| `scripts/main_fixed_plot.R` | Uses the fixed-scenario simulation outputs to generate the accuracy and safety plots for the main manuscript. | Figure 5 and Figure 6. |
-| `scripts/main_random*.R` | Runs or processes the randomly generated dose--toxicity scenario analyses. These scripts are used for the random-scenario comparison between SKBD and the standard Keyboard design. | Figure 7. |
-| `scripts/main_fixed_insert.R` | Runs the fixed dose-insertion simulation study comparing Ins-SKBD with ADM. | Table 2 and Table 3. |
-| `scripts/main_fixed_tite.R` | Runs the fixed-scenario simulation study for the time-to-event extension, TITE-SKBD. | Simulation outputs underlying Figure SM.4 and Figure SM.5. |
-| `scripts/main_fixed_plot_tite.R` | Uses the fixed-scenario TITE-SKBD simulation outputs to generate the corresponding supplementary figures. | Figure SM.4 and Figure SM.5. |
+### 5.1 Illustrative example
 
-Additional scripts in the repository reproduce other parts of the manuscript and Supplementary Material. Their descriptions can be added to this table as the repository is further documented.
+| Purpose | Script | Output |
+|---|---|---|
+| Illustrate dose allocation and the decision process under Keyboard and SKBD | `scripts/demo_path.R` | `figures/demo_path.pdf`; `results/OC_illustration_table.tex` |
 
-## Computational reproducibility
+Run:
 
-The numerical values in the paper are simulation based. Small differences may occur if simulations are rerun with a different random seed, a different version of R, or different package versions. Where scripts set random seeds, keeping the same seed and simulation settings should reproduce the reported results up to ordinary computational variation.
+```r
+source("scripts/demo_path.R")
+```
 
-## Data availability
+### 5.2 SKBD under fixed dose–toxicity scenarios — Section 3.1
 
-No new clinical data were created or analysed in this study. The results are based on simulation studies. The R package implementing the proposed methods is available at <https://github.com/Jiangyan-Zhao/SKBD>. This repository provides the scripts, simulation outputs, figures, and related files used to reproduce the numerical results in the manuscript.
+The fixed-scenario study uses the 20 dose–toxicity scenarios of Yan et al. (2017). Each scenario has five prespecified dose levels. The target DLT rate is 0.20 for Scenarios 1–10 and 0.30 for Scenarios 11–20; the true MTD ranges from the first to the fifth dose level.
 
-## Citation
+| Purpose | Script |
+|---|---|
+| Define the 20 fixed scenarios | `scripts/Scenario.R` |
+| Run the Keyboard and SKBD simulations | `scripts/main_fixed.R` |
+| Generate the accuracy and safety figures | `scripts/main_fixed_plot.R` |
 
-If you use this repository, please cite the associated manuscript:
+The simulation results support **Figure 5** (accuracy: PCS and PCA) and **Figure 6** (safety: above-MTD allocation and ROD) in the main manuscript. The corresponding scenario-specific operating characteristics and additional results are reported in Supplementary Material SM§1.2.
 
-Zhao, J., Shi, X., and Xu, J. *Shared Keyboard: An improved Bayesian design for phase I clinical trials via Beta kernel process*.
+Run:
+
+```r
+source("scripts/main_fixed.R")
+```
+
+The plotting script is called by the main simulation workflow and can also be run separately after the required result objects have been generated:
+
+```r
+source("scripts/main_fixed_plot.R")
+```
+
+### 5.3 SKBD under randomly generated dose–toxicity scenarios — Section 3.1
+
+The random-scenario study evaluates 1,000 admissible monotone dose–toxicity curves for each combination of the number of dose levels and target DLT rate: \(J \in \{5,6\}\) and \(\phi \in \{0.2,0.3\}\). The curves are generated using the pseudo-uniform algorithm.
+
+| Purpose | Script |
+|---|---|
+| Generate and evaluate random scenarios | `scripts/main_random.R` |
+| Summarise the random-scenario results and generate figures | `scripts/main_random_plot.R` |
+
+The main-text result is **Figure 7**, which compares the operating-characteristic differences between SKBD and Keyboard across the generated scenarios. The scenario-generation procedure and representative curves are documented in Supplementary Material SM§1.1 and Figure SM.1.
+
+Run:
+
+```r
+source("scripts/main_random.R")
+source("scripts/main_random_plot.R")
+```
+
+This is one of the more computationally intensive analyses in the repository.
+
+### 5.4 Ins-SKBD under dose-insertion scenarios — Section 3.2
+
+The dose-insertion study considers six scenarios generated from sigmoidal Emax dose–toxicity curves, with a target DLT rate of 0.30. Four scenarios concern interior insertion and two concern boundary insertion. Ins-SKBD is compared with the adaptive dose modification (ADM) method.
+
+| Purpose | Script |
+|---|---|
+| Define the six Emax-based insertion scenarios | `scripts/Scenario_Insert.R` |
+| Implement the ADM comparator | `scripts/ADM.R` |
+| Run the Ins-SKBD and ADM simulations | `scripts/main_fixed_insert.R` |
+
+The results are reported in **Table 2** (interior dose insertion) and **Table 3** (boundary dose insertion) of the main manuscript. The corresponding LaTeX table fragments are stored in `results/`.
+
+The repository includes saved ADM results. Before rerunning this analysis, check the `run_ADM` setting in `scripts/main_fixed_insert.R` and confirm whether the saved ADM result object is to be reused or regenerated.
+
+Run:
+
+```r
+source("scripts/main_fixed_insert.R")
+```
+
+The archived file `results/Ins_SKBD_fixed_before_ESS.RData` contains an earlier Ins-SKBD result set before the revised ESS calibration. Use `results/Ins_SKBD_fixed.RData` for the current analysis.
+
+## 6. Supplementary-material analyses
+
+### 6.1 SM§1 — Additional analyses of SKBD
+
+#### SM§1.1 Scenarios
+
+- **Fixed scenarios:** `scripts/Scenario.R` defines the 20 fixed scenarios used in the main simulation study.
+- **Random scenarios:** `scripts/main_random.R` generates the 1,000 admissible scenarios in each \((J,\phi)\) setting. `scripts/main_random_plot.R` generates the corresponding scenario and performance plots.
+- **Curve-shape scenarios:** `scripts/Scenario_shape.R` defines the abrupt-jump and flat dose–toxicity scenarios used in SM§1.5.
+
+#### SM§1.2 Additional results under fixed scenarios
+
+The scenario-specific accuracy and safety results corresponding to Figures 5 and 6 are generated from the fixed-scenario simulation:
+
+```r
+source("scripts/main_fixed.R")
+```
+
+This analysis also provides additional operating characteristics, including early termination, sample size, and dose elimination.
+
+##### SM§1.2.1 Scenarios with no acceptable dose
+
+Four additional scenarios are considered in which all prespecified doses are above the target toxicity region. This analysis evaluates safety stopping and the behaviour of the designs when no acceptable dose is available.
+
+```r
+source("scripts/main_all_toxic.R")
+```
+
+The corresponding results are saved in `results/OC_all_toxic.RData` and `results/OC_all_toxic_table.tex`.
+
+#### SM§1.3 Additional analyses on kernel specification
+
+| Supplementary section | Analysis | Script |
+|---|---|---|
+| SM§1.3.1 | Asymmetric kernel versus symmetric kernel specifications | `scripts/main_sen_sym_kernel.R` |
+| SM§1.3.2 | Sensitivity to nearest-neighbour kernel values in the lower- and higher-dose directions | `scripts/main_sen_kernel.R` |
+| SM§1.3.3 | Sensitivity to irregular dose spacing and dose representation | `scripts/main_spacing.R` |
+
+The kernel sensitivity scripts use the fixed-scenario setting. For analyses that load the baseline fixed-scenario results, run `scripts/main_fixed.R` first.
+
+#### SM§1.4 Sensitivity to cohort size and maximum sample size
+
+| Supplementary section | Analysis | Simulation script | Plotting script |
+|---|---|---|---|
+| SM§1.4.1 | Cohort size of one patient, with the maximum sample size held at 30 | `scripts/main_fixed_cohortsize1.R` | `scripts/main_fixed_plot_cs1.R` |
+| SM§1.4.2 | Maximum sample sizes of 18, 24, 30, 36, and 42 patients | `scripts/main_sen_sample_size.R` | `scripts/main_sen_sample_size_plot.R` |
+
+The cohort-size analysis produces **Figures SM.2 and SM.3**. The maximum-sample-size analysis produces **Figure SM.4**.
+
+Run the relevant simulation first, followed by its plotting script:
+
+```r
+source("scripts/main_fixed_cohortsize1.R")
+source("scripts/main_fixed_plot_cs1.R")
+
+source("scripts/main_sen_sample_size.R")
+source("scripts/main_sen_sample_size_plot.R")
+```
+
+The maximum-sample-size analysis uses the 30-patient fixed-scenario results as its reference; run `scripts/main_fixed.R` before `scripts/main_sen_sample_size.R` if those results are not already available.
+
+#### SM§1.5 Sensitivity to dose–toxicity curve shape
+
+This analysis compares abrupt-jump and relatively flat dose–toxicity curves, combining two target DLT rates and five true-MTD locations.
+
+| Purpose | Script |
+|---|---|
+| Define the curve-shape scenarios | `scripts/Scenario_shape.R` |
+| Run the operating-characteristic simulations | `scripts/main_shape.R` |
+| Plot the scenarios | `scripts/main_shape_plot.R` |
+
+The scenario curves are shown in **Figure SM.5**.
+
+```r
+source("scripts/main_shape.R")
+source("scripts/main_shape_plot.R")
+```
+
+#### SM§1.6 Comparison with the BOIN design
+
+The BOIN comparison evaluates BOIN, Keyboard, and SKBD under the 20 fixed scenarios, using the same trial settings and operating-characteristic definitions as the main fixed-scenario study.
+
+```r
+source("scripts/main_BOIN.R")
+```
+
+The results are saved in `results/BOIN_fixed.RData` and `results/OC_BOIN_table.tex`. The `BOIN` package is required.
+
+### 6.2 SM§2 — Upper-boundary sensitivity analysis for Ins-SKBD
+
+The upper-boundary sensitivity analysis compares the default upper-boundary insertion rule with two alternatives: twice the highest prespecified dose and an extension by half the gap between the two highest prespecified doses.
+
+```r
+source("scripts/sensitivity_upper_boundary.R")
+```
+
+The simulation results and corresponding LaTeX table are saved in:
+
+- `results/OC_insert_upper_boundary_sensitivity.RData`
+- `results/OC_insert_upper_boundary_sensitivity_table.tex`
+
+### 6.3 SM§3 — Details of TITE-SKBD
+
+SM§3 presents the methodological details of TITE-SKBD and its operating characteristics under late-onset toxicity. The simulations use the 20 fixed dose–toxicity scenarios, with pending DLT outcomes handled through the effective sample size (ESS) approach.
+
+| Purpose | Script |
+|---|---|
+| Run TITE-SKBD and TITE-Keyboard simulations | `scripts/main_fixed_tite.R` |
+| Generate TITE accuracy and safety figures | `scripts/main_fixed_plot_tite.R` |
+
+The results are presented in **Figures SM.6 and SM.7** and the corresponding supplementary tables.
+
+```r
+source("scripts/main_fixed_tite.R")
+source("scripts/main_fixed_plot_tite.R")
+```
+
+### 6.4 SM§4 — Software interface
+
+SM§4 describes the Shiny-based graphical user interface for the `SKBD` package. The interface supports trial-setting specification, decision-table generation, simulation, and operating-characteristic summaries. The screenshots are provided as **Figures SM.8 and SM.9** in the Supplementary Material.
+
+The Shiny interface is implemented in the `SKBD` package rather than in a separate simulation script in this repository. It can be launched in R using:
+
+```r
+SKBD::run_SKBD_shiny()
+```
+
+## 7. Script catalogue
+
+For convenience, the principal scripts are grouped below.
+
+### Scenario definitions
+
+| Script | Description |
+|---|---|
+| `Scenario.R` | Twenty fixed dose–toxicity scenarios used in the main SKBD evaluation. |
+| `Scenario_Insert.R` | Six Emax-based scenarios for interior and boundary dose insertion. |
+| `Scenario_shape.R` | Abrupt-jump and flat dose–toxicity scenarios for SM§1.5. |
+
+### Simulation and analysis
+
+| Script | Description |
+|---|---|
+| `demo_path.R` | Illustrative Keyboard and SKBD dose-allocation example. |
+| `main_fixed.R` | Main fixed-scenario comparison of SKBD and Keyboard. |
+| `main_random.R` | Randomly generated monotone dose–toxicity scenarios. |
+| `main_fixed_insert.R` | Ins-SKBD versus ADM dose-insertion comparison. |
+| `ADM.R` | ADM comparator used in the dose-insertion study. |
+| `main_fixed_tite.R` | TITE-SKBD versus TITE-Keyboard simulations. |
+| `main_all_toxic.R` | Safety stopping when no acceptable dose exists. |
+| `main_fixed_cohortsize1.R` | Fixed-scenario comparison with single-patient cohorts. |
+| `main_sen_kernel.R` | Sensitivity to nearest-neighbour kernel values. |
+| `main_sen_sym_kernel.R` | Symmetric versus asymmetric kernel comparison. |
+| `main_spacing.R` | Sensitivity to irregular dose spacing. |
+| `main_sen_sample_size.R` | Sensitivity to maximum sample size. |
+| `main_shape.R` | Sensitivity to dose–toxicity curve shape. |
+| `main_BOIN.R` | Comparison with BOIN under fixed scenarios. |
+| `sensitivity_upper_boundary.R` | Upper-boundary insertion-rule sensitivity for Ins-SKBD. |
+
+### Plotting scripts
+
+| Script | Description |
+|---|---|
+| `main_fixed_plot.R` | Fixed-scenario accuracy and safety plots. |
+| `main_random_plot.R` | Random-scenario performance and scenario plots. |
+| `main_fixed_plot_tite.R` | TITE-SKBD accuracy and safety plots. |
+| `main_fixed_plot_cs1.R` | Accuracy and safety plots for single-patient cohorts. |
+| `main_sen_sample_size_plot.R` | Maximum-sample-size sensitivity plot. |
+| `main_shape_plot.R` | Abrupt-jump and flat dose–toxicity scenario plot. |
+
+## 8. Saved results and figures
+
+- `results/` contains the saved simulation objects (`.RData`) and LaTeX table fragments (`.tex`).
+- `figures/` contains the PDF figures generated for the manuscript and Supplementary Material.
+- Existing result files can be loaded and inspected without rerunning the corresponding simulations.
+- Some plotting scripts require result objects from a preceding simulation script. See the analysis-specific instructions above.
+
+Running a script may overwrite an existing result, table, or figure with the same filename. Back up any local modifications before rerunning a simulation.
+
+## 9. Computational reproducibility
+
+The reported numerical results are based on simulation. Unless otherwise stated, the main manuscript uses cohorts of three, a maximum sample size of 30, and 10,000 replicated trials per scenario.
+
+The random-scenario study is more computationally demanding because it evaluates 1,000 generated dose–toxicity curves for each of four combinations of dose-grid size and target DLT rate. For a preliminary code check, the number of scenarios or replicated trials can be reduced in the relevant script; restore the manuscript settings before generating final results.
+
+The scripts set random seeds where specified. Small numerical differences may nevertheless occur across R versions, operating systems, parallel-computing environments, and package versions. For a reproducibility run, record the R version and the installed versions of `SKBD`, `BOIN`, and `locfit`.
+
+## 10. Data availability
+
+No new patient-level clinical data were created or analysed in this study. All numerical results are based on simulation. This repository provides the R scripts, scenario definitions, saved simulation outputs, figures, and LaTeX table fragments used to reproduce the results in the main manuscript and Supplementary Material.
+
+## 11. Citation
+
+If you use the methods or reproduction materials, please cite the associated manuscript:
+
+Zhao, J., Shi, X., and Xu, J. *Shared Keyboard: An improved Bayesian design for phase I clinical trials via Beta kernel process*. arXiv:2605.25043. <https://doi.org/10.48550/arXiv.2605.25043>
+
+For the software implementation, please refer to the `SKBD` R package:
+
+<https://github.com/Jiangyan-Zhao/SKBD>
